@@ -64,11 +64,38 @@ Sanitized record of configuration, infrastructure, and application changes. No c
 | Gate 12 | Applied: 5 added. Instance later replaced to use the final AMI (1 added, 1 destroyed) |
 | Gate 14 | Read-only checks pass. Payment test posted once (test transaction in the lab database) |
 | Gate 15 | Drift tag added and removed. Plan guard rejection accepted by instructor. Final plan exit 0 |
+| Gate 16 | Controlled teardown completed. 29 destroyed; independent AWS checks and state checks pass |
+
+## Gate 16: Controlled teardown (change G16-TEARDOWN-01)
+
+Approved by the instructor. Stakeholder notification not required.
+
+### Preparation
+- Preflight: account, workspace, backend, and `terraform validate` checked. Convergence plan exit 0 before teardown.
+- Database backup: the app was stopped briefly, a consistent SQLite backup was taken with `.backup`, the app was restarted, and the copy was stored in private storage outside the repository. Integrity check `ok`. Restore test passed on the copy: 3 accounts, 27 transactions. The backup includes the Gate 14 test payment.
+- Pre-teardown evidence captured to a private folder outside the repository: outputs, addresses, instance, VPC, ENIs, volumes, state object, and state versions.
+- Checks confirmed the VPC is not the default VPC, the instance ENI is attached to the instance, the instance volume is set to delete on termination, and the state object is versioned.
+
+### Destruction
+- Destroy plan generated and reviewed: 0 to add, 0 to change, 29 to destroy.
+- `check_gate16_plan.py` passed: 29 exact addresses, delete-only, physical IDs matched outputs.
+- Instructor approved the plan by digest. Before apply, the digest, account, workspace, and state version were verified again.
+- Apply: 0 added, 0 changed, 29 destroyed.
+
+### Verification
+- State: 0 managed addresses, no outputs. The state object is readable and has a new current version. Previous versions are retained.
+- AWS (checked by captured ID): instance terminated. VPC, subnets, route tables, security group, internet gateway, ENIs, and root volume are gone.
+- Destroy-plan convergence: exit 0.
+- Preserved: S3 state bucket with versioning enabled, AMI `ami-02289d32422fd1ce4` (available, snapshot completed), key pair, and the Git repository (clean).
+
+### Not checked
+- The original Bash-created VPC. Its ID is not in the lab records, so it wasn't captured or verified. Confirm with the instructor if it needs checking.
+- The Gate 16 demonstration normal plan (exit 2) was not run, per the gate's instruction not to apply it.
 
 ## Known open items
 
 - Business and infrastructure review (instructor).
 - Credential rotation for Jira and Slack, in the retained `mybank-slack-jira-integration-v3` image.
 - Decision on recording the plan guard rejection (`root_block_device.tags`, null versus empty map) as an accepted lab exception.
-- Instructor approval for any push from `lab4a-gate15`.
-- Gate 16 (controlled teardown) not started. Requires authorization.
+- Instructor approval for any push of the Gate 16 changelog update.
+- Confirmation of the original Bash-created VPC status.
