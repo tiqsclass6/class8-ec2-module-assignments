@@ -14,7 +14,7 @@ This is an ADDITIONAL guard, not an approval system. Human review and
 explicit instructor approval are REQUIRED before applying any destruction plan.
 
 Usage:
-    python check_gate16_plan.py PLANFILE OUTPUTS_JSON
+    python scripts/check_gate16_plan.py PLANFILE OUTPUTS_JSON
 
 Where OUTPUTS_JSON is the file saved before teardown:
     terraform output -json > gate16-evidence/outputs-before.json

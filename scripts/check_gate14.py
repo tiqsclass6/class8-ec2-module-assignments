@@ -11,7 +11,7 @@ Uses only the Python standard library. Requires the application to be
 reachable from the authorized workstation on the configured port.
 
 Usage:
-    python check_gate14.py "$APP_URL"
+    python scripts/check_gate14.py "$APP_URL"
 
     APP_URL is the value from: terraform output -raw application_url
     Example: http://1.2.3.4:8000

@@ -12,8 +12,8 @@ This is an ADDITIONAL guard, not an approval system. Human review is
 still required before every apply.
 
 Usage:
-    python check_gate13_plan.py PLANFILE add      # validate tag-add plan
-    python check_gate13_plan.py PLANFILE remove   # validate tag-remove plan
+    python scripts/check_gate13_plan.py PLANFILE add      # validate tag-add plan
+    python scripts/check_gate13_plan.py PLANFILE remove   # validate tag-remove plan
 
 Exit codes:
     0  PASS (human approval still required)
@@ -27,7 +27,7 @@ import sys
 
 def main():
     if len(sys.argv) != 3 or sys.argv[2] not in {"add", "remove"}:
-        sys.exit("Usage: python check_gate13_plan.py PLAN add|remove")
+        sys.exit("Usage: python scripts/check_gate13_plan.py PLAN add|remove")
 
     try:
         result = subprocess.run(

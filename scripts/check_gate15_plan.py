@@ -10,7 +10,7 @@ from aws_instance.balerica_bank as an in-place update with no other changes.
 This is an ADDITIONAL guard, not an approval system. Human review is required.
 
 Usage:
-    python check_gate15_plan.py PLANFILE
+    python scripts/check_gate15_plan.py PLANFILE
 
 Exit codes:
     0  PASS (human approval still required)

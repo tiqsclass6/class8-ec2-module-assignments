@@ -61,3 +61,6 @@ gate*-evidence/
 # Exceptions — these MUST be committed
 !terraform.tfvars.example
 !.terraform.lock.hcl
+
+# Private working files (plans, data exports, evidence). Keep out of Git.
+private/
