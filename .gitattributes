@@ -1,0 +1,13 @@
+# Normalize line endings: store LF in the repository, check out native endings
+# on each machine. Prevents CRLF/LF churn between Windows and Linux (EC2) hosts.
+* text=auto eol=lf
+
+# Windows batch and PowerShell scripts must keep CRLF
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary files: never normalize
+*.tfplan binary
+*.pem binary
+*.db binary
+*.zip binary
