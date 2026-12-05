@@ -1,0 +1,38 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "DenyPermanentDeleteWithoutMFA",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": "s3:DeleteObjectVersion",
+      "Resource": "arn:aws:s3:::class8-tf-state-files/*",
+      "Condition": {
+        "BoolIfExists": { "aws:MultiFactorAuthPresent": "false" }
+      }
+    },
+    {
+      "Sid": "DenyVersioningChangesWithoutMFA",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": "s3:PutBucketVersioning",
+      "Resource": "arn:aws:s3:::class8-tf-state-files",
+      "Condition": {
+        "BoolIfExists": { "aws:MultiFactorAuthPresent": "false" }
+      }
+    },
+    {
+      "Sid": "DenyInsecureTransport",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": "s3:*",
+      "Resource": [
+        "arn:aws:s3:::class8-tf-state-files",
+        "arn:aws:s3:::class8-tf-state-files/*"
+      ],
+      "Condition": {
+        "Bool": { "aws:SecureTransport": "false" }
+      }
+    }
+  ]
+}
