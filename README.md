@@ -1,4 +1,4 @@
-**Balerica Bank: Terraform Lab (SEIR Foundations, Module 1, Special Lab 4A)**
+# **Balerica Bank: Terraform Lab (SEIR Foundations, Module 1, Special Lab 4A)**
 
 **What this lab is supposed to do:** build a small, locked-down AWS network with Terraform, run a FastAPI and GnuCOBOL banking application on an EC2 instance, validate it, govern changes through Git and saved plans, and then tear it down without losing the ability to rebuild it.
 
@@ -12,7 +12,7 @@
 
 ---
 
-**1. Overview**
+## **1. Overview**
 
 This is a training lab with synthetic banking data. It has three parts:
 
@@ -30,7 +30,7 @@ Full details are in [**docs/ARCHITECTURE.md**](docs/ARCHITECTURE.md).
 
 ---
 
-**2. Requirements**
+## **2. Requirements**
 
 | **Tool**                 | **Needed for**                                 | **Version or notes**                  |
 |--------------------------|------------------------------------------------|---------------------------------------|
@@ -46,7 +46,7 @@ Full details are in [**docs/ARCHITECTURE.md**](docs/ARCHITECTURE.md).
 
 ---
 
-**3. Project folder structure**
+## **3. Project folder structure**
 
 ```text
 main-project/
@@ -89,7 +89,7 @@ main-project/
 
 ---
 
-**4. Steps used to complete this lab**
+## **4. Steps used to complete this lab**
 
 The lab runs through 16 gates. Each gate has its own instructions, its own saved plan where applicable, and its own check.
 
@@ -104,7 +104,7 @@ The lab runs through 16 gates. Each gate has its own instructions, its own saved
 | 15       | Git baseline, ignore rules, drift introduced and reconciled                                                                                    | `scripts/check_gate15_plan.py`, final plan exit 0      |
 | 16       | Controlled teardown with a reviewed destroy plan                                                                                               | `scripts/check_gate16_plan.py`, independent AWS checks |
 
-**Building the personal AMI**
+### **Building the personal AMI**
 
 The application image was built, cleaned, and verified in a sequence of steps. The important points:
 
@@ -114,7 +114,7 @@ The application image was built, cleaned, and verified in a sequence of steps. T
 
 The full procedure is in [**docs/RUNBOOK.md**](docs/RUNBOOK.md#5-build-a-new-ami).
 
-**Day-to-day workflow**
+### **Day-to-day workflow**
 
 Make every change on a branch, plan it, get it approved by digest, apply the saved plan, verify, record, and merge through a pull request. Full process: [**docs/WORKFLOW.md**](docs/WORKFLOW.md).
 
@@ -129,7 +129,7 @@ terraform apply ../private/change.tfplan    # only after approval
 
 ---
 
-**5. Artifacts and screenshots**
+## **5. Artifacts and screenshots**
 
 **Diagrams** (SVG source and PNG render):
 
@@ -151,7 +151,7 @@ terraform apply ../private/change.tfplan    # only after approval
 
 ---
 
-**6. Teardown**
+## **6. Teardown**
 
 Teardown is destructive, so it requires written approval for the exact account, region, and resource IDs. Full steps: [**docs/RUNBOOK.md**](docs/RUNBOOK.md#7-tear-down-the-environment).
 
@@ -167,15 +167,15 @@ Teardown keeps the S3 state bucket, the AMI and its snapshots, the key pair, and
 
 ---
 
-**7. Lessons learned**
+## **7. Lessons learned**
 
-**a. What is relatable to a customer?**
+### **a. What is relatable to a customer?**
 
 - Banking changes need an audit trail. Every change here has a plan, an approver, a digest, and a record.
 - Credentials don't belong in images. Cleaning the image and checking it again was the most important part of the AMI work.
 - Backups matter even in a lab. The database lives on the instance, not in the AMI, so a teardown without a backup would have lost the test transactions.
 
-**b. What struggles did I have?**
+### **b. What struggles did I have?**
 
 - **Validation cycle:** the three subnet-number validations referenced each other, and `terraform validate` rejected them. The fix was to limit the uniqueness check to one variable.
 - **Plans with no changes:** Gate 11 and 12 plans showed nothing to add because their files were still in staging folders.
@@ -185,15 +185,15 @@ Teardown keeps the S3 state bucket, the AMI and its snapshots, the key pair, and
 - **Windows tooling:** `sqlite3` wasn't installed, and the `scp` key path with a space needed quoting.
 - **Drift from a provider quirk:** the plan guard rejected a `null` versus `{}` difference on `root_block_device.tags`. It was a representation difference, but I didn't weaken the guard. My instructor accepted the rejection and documented it.
 
-**c. How did I save money at teardown?**
+### **c. How did I save money at teardown?**
 
 Teardown removed the running instance and its EBS root volume, so their hourly and storage charges stopped. The lab has no NAT gateway, so there was no NAT charge to remove. Two costs remain: S3 storage for state versions and the AMI's snapshot. I haven't measured the exact savings. Add the figures from Cost Explorer here once you have them.
 
 ---
 
-**8. References**
+## **8. References**
 
-**a. AWS, Terraform, and Tooling documentation**
+### **a. AWS, Terraform, and Tooling documentation**
 
 - [**Terraform: plan command**](https://developer.hashicorp.com/terraform/cli/commands/plan)
 - [**Terraform: apply command**](https://developer.hashicorp.com/terraform/cli/commands/apply)
@@ -204,15 +204,15 @@ Teardown removed the running instance and its EBS root volume, so their hourly a
 - [**Amazon EC2: tagging resources**](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Using_Tags.html)
 - [**Git: gitignore syntax**](https://git-scm.com/docs/gitignore)
 
-**b. Repositories**
+### **b. Repositories**
 
 - [**Course assignment repository**](https://github.com/tiqsclass6/class8-ec2-module-assignments): this lab, pull requests #1–#3
 
 ---
 
-**9. Troubleshooting**
+## **9. Troubleshooting**
 
-**Commands used**
+### **Commands used**
 
 | **Area**         | **Command**                                                                    | **Purpose**                              |
 |------------------|--------------------------------------------------------------------------------|------------------------------------------|
@@ -230,7 +230,7 @@ Teardown removed the running instance and its EBS root volume, so their hourly a
 | AWS              | `aws sts get-caller-identity`                                                  | Confirm the account before any change    |
 | S3 state         | `aws s3api list-object-versions --prefix module1/lab4a/terraform.tfstate`      | Find state versions                      |
 
-**Programs and failures seen**
+### **Programs and failures seen**
 
 | **Problem**                                       | **Cause**                                   | **Fix**                                          |
 |---------------------------------------------------|---------------------------------------------|--------------------------------------------------|
@@ -241,7 +241,7 @@ Teardown removed the running instance and its EBS root volume, so their hourly a
 | `scp` says the key file is missing                | Path with a space not quoted                | Quote the path: `-i "/c/Users/.../mybank.pem"`   |
 | `ssh` times out on a known IP                     | Instance is stopped, so its IP was released | `aws ec2 start-instances`, then use the new IP   |
 
-**Configuration mismatches**
+### **Configuration mismatches**
 
 - **Terraform version:** configuration written for 1.10 and later was tested with 1.17.3. Check `terraform version` if plans behave differently.
 - **Validation cycle:** variable validation blocks can't refer to each other. Keep one uniqueness check and make the others local.
@@ -250,7 +250,7 @@ Teardown removed the running instance and its EBS root volume, so their hourly a
 
 ---
 
-**10. Author and contributors**
+## **10. Author and contributors**
 
 | **Item**     | **Value**                  |
 |--------------|----------------------------|
@@ -263,13 +263,15 @@ Teardown removed the running instance and its EBS root volume, so their hourly a
 
 ---
 
-**Repository conventions**
+## **Repository conventions**
 
 - `lesson4-terraform` is the default branch. Changes merge through pull requests.
 - Never commit `terraform.tfvars`, `backend.hcl`, state, saved plans, credentials, or database exports. The `.gitignore` covers them, and `git status` should be checked before each commit.
 - Sanitize anything you publish. Use placeholders for account IDs, IP addresses, and key names.
 
-**Status**
+---
+
+## **Status**
 
 - Gates 01–16 are complete. Gate 16 tore down the Terraform-managed environment.
 - Lab 5 (Aurora PostgreSQL migration) starts from a rebuilt application network, which needs a new approved plan.
