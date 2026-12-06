@@ -2,7 +2,15 @@
 
 **What this lab is supposed to do:** build a small, locked-down AWS network with Terraform, run a FastAPI and GnuCOBOL banking application on an EC2 instance, validate it, govern changes through Git and saved plans, and then tear it down without losing the ability to rebuild it.
 
-![Badges](https://img.shields.io/badge/Terraform-1.17-7B42BC?logo=terraform&logoColor=white) ![AWS](https://img.shields.io/badge/AWS-us--east--1-FF9900?logo=amazonaws&logoColor=white) ![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white)
+<p align="center">
+  <a href="https://developer.hashicorp.com/terraform"><img alt="Terraform 1.17.3" src="https://img.shields.io/badge/Terraform-1.17.3-7B42BC?style=for-the-badge&logo=terraform&logoColor=white"></a>
+  <a href="https://aws.amazon.com/"><img alt="AWS us-east-1" src="https://img.shields.io/badge/AWS-us--east--1-232F3E?style=for-the-badge&logo=amazonaws&logoColor=FF9900"></a>
+  <a href="https://www.python.org/"><img alt="Python 3.9+" src="https://img.shields.io/badge/Python-3.9%2B-3776AB?style=for-the-badge&logo=python&logoColor=white"></a>
+  <a href="https://fastapi.tiangolo.com/"><img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white"></a>
+  <a href="https://www.sqlite.org/"><img alt="SQLite" src="https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white"></a>
+  <a href="https://git-scm.com/"><img alt="Git" src="https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white"></a>
+  <img alt="Gates 16 of 16 complete" src="https://img.shields.io/badge/Gates-16%2F16_complete-2EA043?style=for-the-badge">
+</p>
 
 ---
 
@@ -202,7 +210,7 @@ Teardown removed the running instance and its EBS root volume, so their hourly a
 
 ## 8. References
 
-**a. AWS, Terraform, and tooling documentation**
+### **a. AWS, Terraform, and Tooling documentation**
 
 - [Terraform: plan command](https://developer.hashicorp.com/terraform/cli/commands/plan)
 - [Terraform: apply command](https://developer.hashicorp.com/terraform/cli/commands/apply)
@@ -213,15 +221,7 @@ Teardown removed the running instance and its EBS root volume, so their hourly a
 - [Amazon EC2: tagging resources](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Using_Tags.html)
 - [Git: gitignore syntax](https://git-scm.com/docs/gitignore)
 
-**b. Books (APA 7.0)**
-
-- *Add your books here, in APA 7.0 format.*
-
-**c. Videos, articles, and course material**
-
-- *Add links to course videos or articles here, in markdown format.*
-
-**d. Repositories**
+### **b. Repositories**
 
 - [Course assignment repository](https://github.com/tiqsclass6/class8-ec2-module-assignments): this lab, pull requests #1–#3
 
