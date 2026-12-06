@@ -1,92 +1,256 @@
 # Balerica Bank: Terraform Lab (SEIR Foundations, Module 1, Special Lab 4A)
 
-Terraform configuration and operations documentation for the Balerica Bank lab. It builds a small AWS network, runs a FastAPI application with a GnuCOBOL core on EC2, and documents the process for changing and tearing down the environment.
+**What this lab is supposed to do:** build a small, locked-down AWS network with Terraform, run a FastAPI and GnuCOBOL banking application on an EC2 instance, validate it, govern changes through Git and saved plans, and then tear it down without losing the ability to rebuild it.
 
-This is a training lab. The banking data is synthetic.
+![Badges](https://img.shields.io/badge/Terraform-1.17-7B42BC?logo=terraform&logoColor=white) ![AWS](https://img.shields.io/badge/AWS-us--east--1-FF9900?logo=amazonaws&logoColor=white) ![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white)
 
-## What it builds
+---
 
-- A VPC (`10.20.0.0/16`) in `us-east-1` with nine subnets across three tiers and three availability zones
-- An internet gateway, three route tables, and their associations
-- A security group that allows SSH and the application port from one client address
-- One `t3.micro` instance, built from a personal AMI, running the application as a systemd service
-- Remote state in S3, with versioning, native locking, and encryption
+## 1. Overview
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the design.
+This is a training lab with synthetic banking data. It has three parts:
 
-## Repository layout
+1. **Infrastructure:** a VPC in `us-east-1` with nine subnets across three availability zones and three tiers, an internet gateway, route tables, a locked-down security group, and one `t3.micro` instance. Remote state lives in a versioned, encrypted S3 bucket.
+2. **Application:** a FastAPI service running under systemd. Account lookups and payments go through GnuCOBOL programs, and the data is stored in SQLite.
+3. **Operations:** a gated change process. Every change uses a saved plan, an approval by digest, a verification step, and a pull request. The lab ends with a controlled teardown that keeps the state, the AMI, and the Git history.
 
-| Path | Contents |
+Start with the diagrams:
+
+![Project workflow: change lifecycle](docs/workflow-dark.png)
+
+![Network architecture](docs/architecture-dark.png)
+
+Full details are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+---
+
+## 2. Requirements
+
+| Tool | Needed for | Version or notes |
+|---|---|---|
+| Terraform | Building and changing infrastructure | 1.10 or later (developed with 1.17.3) |
+| AWS Console | Account setup, MFA, reviewing resources | Lab account, us-east-1 |
+| AWS CLI | Verifying identity, IDs, state versions, AMI | v2 |
+| Python | Check scripts and the `sqlite3` fallback | 3.9 or later |
+| Git | Branches, commits, pull requests | Any recent version |
+| GitHub CLI (`gh`) | Opening and merging pull requests (optional) | Any recent version |
+| `sqlite3` | Database backup and integrity check (optional) | Python's `sqlite3` module works too |
+| Jenkins | Not used in this lab | — |
+| GCP Console and `gcloud` | Not used in this lab | — |
+
+---
+
+## 3. Project folder structure
+
+```
+main-project/
+├── terraform/             Terraform configuration. Run Terraform commands from here
+│   ├── *.tf               Network, routing, security group, instance, outputs
+│   ├── terraform.tfvars.example
+│   ├── terraform.tfvars   (local, gitignored)
+│   └── backend.hcl        (local, gitignored)
+├── scripts/               Gate check scripts and backend bootstrap
+├── policies/              State bucket policy
+├── docs/                  Architecture, runbook, workflow, and diagrams
+├── private/               Local plans, data exports, and evidence (gitignored)
+├── CHANGELOG.md           Change history
+├── .gitignore
+├── .gitattributes
+└── README.md
+```
+
+---
+
+## 4. Steps used to complete this lab
+
+The lab runs through 16 gates. Each gate has its own instructions, its own saved plan where applicable, and its own check.
+
+| Gate | Work done | Check |
+|---|---|---|
+| 01–09 | Account and CLI setup, provider, project structure, variables, S3 backend with versioning and MFA-protected bucket policy, deployment identity | `terraform init`, `terraform validate` |
+| 10 | VPC and nine subnets | Saved plan (10 to add), apply, state list |
+| 11 | Internet gateway, three route tables, one default route, nine associations | Saved plan (14 to add), apply |
+| 12 | Security group, three rules, EC2 instance from the personal AMI | Saved plan (5 to add), apply |
+| 13 | Tag change | `scripts/check_gate13_plan.py` |
+| 14 | Application validation | `scripts/check_gate14.py` (read-only), payment test |
+| 15 | Git baseline, ignore rules, drift introduced and reconciled | `scripts/check_gate15_plan.py`, final plan exit 0 |
+| 16 | Controlled teardown with a reviewed destroy plan | `scripts/check_gate16_plan.py`, independent AWS checks |
+
+### Building the personal AMI
+
+The application image was built, cleaned, and verified in a sequence of steps. The important points:
+
+- Build from a working image, then add `balerica-bank.service` and test a restart and a reboot before capturing the AMI.
+- Remove credentials and unrelated files, and keep `agents/balerica.py`, because the app imports it at startup.
+- Capture the AMI only from a stopped test instance, never from a Terraform-managed one.
+
+The full procedure is in [docs/RUNBOOK.md](docs/RUNBOOK.md#5-build-a-new-ami).
+
+### Day-to-day workflow
+
+Make every change on a branch, plan it, get it approved by digest, apply the saved plan, verify, record, and merge through a pull request. Full process: [docs/WORKFLOW.md](docs/WORKFLOW.md).
+
+```bash
+cd terraform
+terraform fmt -check && terraform validate
+terraform plan -out=../private/change.tfplan
+terraform show ../private/change.tfplan
+sha256sum ../private/change.tfplan          # record the digest for approval
+terraform apply ../private/change.tfplan    # only after approval
+```
+
+---
+
+## 5. Artifacts and screenshots
+
+**Diagrams** (SVG source and PNG render):
+
+- [docs/workflow-dark.svg](docs/workflow-dark.svg) and [docs/workflow-dark.png](docs/workflow-dark.png): the change lifecycle
+- [docs/architecture-dark.svg](docs/architecture-dark.svg) and [docs/architecture-dark.png](docs/architecture-dark.png): the network layout
+
+**Evidence:**
+
+- [CHANGELOG.md](CHANGELOG.md): sanitized record of every change, with approvals.
+- Raw evidence (plans, outputs, state version metadata) stays in `private/`, outside the repository.
+
+**Screenshots:** add your lab screenshots to `docs/screenshots/` and link them here.
+
+- Terraform plan summaries for Gates 10, 11, and 12
+- `curl` output from `/status` and `/accounts/100001`
+- `check_gate14.py` output
+- Terraform outputs and the final `terraform plan` exit 0
+- AWS console view of the VPC and subnets
+
+---
+
+## 6. Teardown
+
+Teardown is destructive, so it requires written approval for the exact account, region, and resource IDs. Full steps: [docs/RUNBOOK.md](docs/RUNBOOK.md#7-tear-down-the-environment).
+
+Summary:
+
+1. Back up the database, test the restore, and store the backup outside the repository.
+2. Capture the outputs and state version into `private/`.
+3. Generate a destroy plan, run `scripts/check_gate16_plan.py`, and get approval of the plan digest.
+4. Apply the saved plan.
+5. Verify with the captured IDs: instance terminated, VPC and its dependencies gone, state at 0 addresses, state object readable, AMI and key pair intact.
+
+Teardown keeps the S3 state bucket, the AMI and its snapshots, the key pair, and the Git history, so the environment can be rebuilt later.
+
+---
+
+## 7. Lessons learned
+
+**a. What is relatable to a customer?**
+
+- Banking changes need an audit trail. Every change here has a plan, an approver, a digest, and a record.
+- Credentials don't belong in images. Cleaning the image and checking it again was the most important part of the AMI work.
+- Backups matter even in a lab. The database lives on the instance, not in the AMI, so a teardown without a backup would have lost the test transactions.
+
+**b. What struggles did I have?**
+
+- **Validation cycle:** the three subnet-number validations referenced each other, and `terraform validate` rejected them. The fix was to limit the uniqueness check to one variable.
+- **Plans with no changes:** Gate 11 and 12 plans showed nothing to add because their files were still in staging folders.
+- **Overly aggressive cleanup:** removing `agents/` as "unrelated" broke the service at startup. The app imports that module, and it only failed after the next restart. Test a restart after every cleanup.
+- **A running process hid the failure:** `/status` passed after the cleanup only because the old process was still running in memory.
+- **Changing public IPs:** a stopped and started instance gets a new IP, so the security group and URLs need updating.
+- **Windows tooling:** `sqlite3` wasn't installed, and the `scp` key path with a space needed quoting.
+- **Drift from a provider quirk:** the plan guard rejected a `null` versus `{}` difference on `root_block_device.tags`. It was a representation difference, but I didn't weaken the guard. My instructor accepted the rejection and documented it.
+
+**c. How did I save money at teardown?**
+
+Teardown removed the running instance and its EBS root volume, so their hourly and storage charges stopped. The lab has no NAT gateway, so there was no NAT charge to remove. Two costs remain: S3 storage for state versions and the AMI's snapshot. I haven't measured the exact savings. Add the figures from Cost Explorer here once you have them.
+
+---
+
+## 8. References
+
+**a. AWS, Terraform, and tooling documentation**
+
+- Terraform plan: https://developer.hashicorp.com/terraform/cli/commands/plan
+- Terraform apply: https://developer.hashicorp.com/terraform/cli/commands/apply
+- Terraform JSON plan format: https://developer.hashicorp.com/terraform/internals/json-format
+- Terraform S3 backend: https://developer.hashicorp.com/terraform/language/backend/s3
+- S3 versioning: https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html
+- Terminating EC2 instances: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/terminating-instances.html
+- Tagging EC2 resources: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Using_Tags.html
+- Gitignore syntax: https://git-scm.com/docs/gitignore
+
+**b. Books (APA 7.0)**
+
+- *Add your books here, in APA 7.0 format.*
+
+**c. Videos, articles, and course material**
+
+- *Add links to course videos or articles here.*
+
+**d. Repositories**
+
+- Course assignment repository (this lab, pull requests #1–#3): https://github.com/tiqsclass6/class8-ec2-module-assignments
+
+---
+
+## 9. Troubleshooting
+
+### Commands used
+
+| Area | Command | Purpose |
+|---|---|---|
+| Service status | `systemctl is-enabled balerica-bank.service` | Confirm the unit starts at boot |
+| Service status | `systemctl is-active balerica-bank.service` | `active`, `activating`, or `failed` |
+| Service logs | `sudo journalctl -u balerica-bank.service -n 60 --no-pager` | Read the traceback |
+| Restart | `sudo systemctl restart balerica-bank.service` | Restart after a change |
+| Boot check | `uptime -s` and `systemctl show -p ActiveEnterTimestamp balerica-bank.service` | Confirm the service started after reboot |
+| Port check | `sudo ss -ltnp \| grep ':8000'` | Confirm something listens on 8000 |
+| App check | `curl -fsS http://127.0.0.1:8000/status` | Local health check |
+| Root-owned files | `sudo find /opt/balerica-bank /home/ec2-user /root -xdev -type f ...` | Look for leftover credential files |
+| Database | `sqlite3 <db> 'PRAGMA integrity_check;'` | Must print `ok` |
+| Terraform | `terraform validate` and `terraform fmt -check` | Syntax and formatting |
+| Terraform | `terraform plan -detailed-exitcode` | 0 no change, 2 changes, 1 error |
+| AWS | `aws sts get-caller-identity` | Confirm the account before any change |
+| S3 state | `aws s3api list-object-versions --prefix module1/lab4a/terraform.tfstate` | Find state versions |
+
+### Programs and failures seen
+
+| Problem | Cause | Fix |
+|---|---|---|
+| `ModuleNotFoundError: balerica` in a restart loop | `agents/` removed from the image | Restore `agents/balerica.py` and rebuild the AMI |
+| Service stuck in `activating` | Startup failure with auto-restart | Read the journal |
+| `curl: (7) Failed to connect` right after start | App still starting | Wait a few seconds and retry |
+| `sqlite3: command not found` | Not installed on Windows | Use Python's `sqlite3` module |
+| `scp` says the key file is missing | Path with a space not quoted | Quote the path: `-i "/c/Users/.../mybank.pem"` |
+| `ssh` times out on a known IP | Instance is stopped, so its IP was released | `aws ec2 start-instances`, then use the new IP |
+
+### Configuration mismatches
+
+- **Terraform version:** configuration written for 1.10 and later was tested with 1.17.3. Check `terraform version` if plans behave differently.
+- **Validation cycle:** variable validation blocks can't refer to each other. Keep one uniqueness check and make the others local.
+- **Provider representation:** a `null` in state versus `{}` after refresh can trip a strict plan guard. Read the plan by hand before deciding.
+- **AMI owner:** the `aws_ami` data source must use `owners = ["self"]` to find your personal image.
+
+---
+
+## 10. Author and contributors
+
+| Item | Value |
 |---|---|
-| `terraform/` | Terraform configuration. Run Terraform commands from here |
-| `scripts/` | Gate check scripts and the backend bootstrap |
-| `policies/` | State bucket policy |
-| `docs/` | Architecture, runbook, and workflow |
-| `CHANGELOG.md` | Change history |
-| `private/` | Local plans, data exports, and evidence. Gitignored, never committed |
+| Author | *your name* |
+| Group leader | *group leader name* |
+| Group name | *group name* |
+| Contributors | *list everyone who helped* |
+| Version | 1.0 |
+| Date | 2026-12-05 |
 
-## Requirements
+---
 
-- Terraform 1.10 or later (developed with 1.17)
-- AWS CLI v2, with credentials for the lab account
-- Python 3.9 or later, for the check scripts
-- Git
-- `sqlite3` (optional; Python's `sqlite3` module works too)
+## Repository conventions
 
-## Getting started
-
-1. Create `terraform/backend.hcl` (gitignored) with your state bucket, key, region, `encrypt = true`, `use_lockfile = true`, and `allowed_account_ids`.
-2. Copy `terraform/terraform.tfvars.example` to `terraform/terraform.tfvars` (gitignored) and fill in your values. Set `balerica_ami_id` to your own AMI.
-3. Initialize the backend:
-   ```bash
-   cd terraform
-   terraform init -backend-config=backend.hcl
-   terraform validate
-   ```
-4. Plan and review before any change:
-   ```bash
-   terraform plan -out=../private/change.tfplan
-   terraform show ../private/change.tfplan
-   ```
-
-Never commit `terraform.tfvars`, `backend.hcl`, state, plans, or credentials. The `.gitignore` covers these, but check `git status` before each commit.
-
-## Common tasks
-
-| Task | Where to look |
-|---|---|
-| Change infrastructure | [docs/WORKFLOW.md](docs/WORKFLOW.md) |
-| Operate, back up, rebuild an AMI, or tear down | [docs/RUNBOOK.md](docs/RUNBOOK.md) |
-| Understand the design | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
-| Check the application | `python scripts/check_gate14.py <application_url>` |
-| Check a saved plan for drift | `python scripts/check_gate15_plan.py <plan>` |
-| Check a teardown plan | `python scripts/check_gate16_plan.py <plan> <outputs.json>` |
-
-## Gates
-
-The lab is organized into gates. Each gate is one step, with its own instructions and checks.
-
-| Gate | Topic |
-|---|---|
-| 01–09 | Setup, provider, project structure, variables, state backend, deployment identity |
-| 10 | VPC and subnets |
-| 11 | Internet gateway and routing |
-| 12 | Security group and EC2 instance |
-| 13 | Tag change |
-| 14 | Application validation |
-| 15 | Git, configuration management, and drift |
-| 16 | Controlled teardown and state preservation |
-
-## Security notes
-
-- The state bucket requires MFA for version deletion and TLS for all requests.
-- The instance requires IMDSv2 and encrypts its root volume.
-- Access to SSH and the application port is limited to one client address.
-- Keep secrets out of the image. Don't commit `.env` files, keys, or credentials.
-- The retained image `mybank-slack-jira-integration-v3` still contains a `.env` file with service credentials. Rotate them before reusing that image.
+- `lesson4-terraform` is the default branch. Changes merge through pull requests.
+- Never commit `terraform.tfvars`, `backend.hcl`, state, saved plans, credentials, or database exports. The `.gitignore` covers them, and `git status` should be checked before each commit.
+- Sanitize anything you publish. Use placeholders for account IDs, IP addresses, and key names.
 
 ## Status
 
 - Gates 01–16 are complete. Gate 16 tore down the Terraform-managed environment.
 - Lab 5 (Aurora PostgreSQL migration) starts from a rebuilt application network, which needs a new approved plan.
-- The contents of `CHANGELOG.md` record each change and its approval.
+- Open items are in [CHANGELOG.md](CHANGELOG.md).
