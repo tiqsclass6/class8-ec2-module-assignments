@@ -2,15 +2,7 @@
 
 **What this lab is supposed to do:** build a small, locked-down AWS network with Terraform, run a FastAPI and GnuCOBOL banking application on an EC2 instance, validate it, govern changes through Git and saved plans, and then tear it down without losing the ability to rebuild it.
 
-<p align="center">
-  <a href="https://developer.hashicorp.com/terraform"><img alt="Terraform 1.17.3" src="https://img.shields.io/badge/Terraform-1.17.3-7B42BC?style=for-the-badge&logo=terraform&logoColor=white"></a>
-  <a href="https://aws.amazon.com/"><img alt="AWS us-east-1" src="https://img.shields.io/badge/AWS-us--east--1-232F3E?style=for-the-badge&logo=amazonaws&logoColor=FF9900"></a>
-  <a href="https://www.python.org/"><img alt="Python 3.9+" src="https://img.shields.io/badge/Python-3.9%2B-3776AB?style=for-the-badge&logo=python&logoColor=white"></a>
-  <a href="https://fastapi.tiangolo.com/"><img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white"></a>
-  <a href="https://www.sqlite.org/"><img alt="SQLite" src="https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white"></a>
-  <a href="https://git-scm.com/"><img alt="Git" src="https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white"></a>
-  <img alt="Gates 16 of 16 complete" src="https://img.shields.io/badge/Gates-16%2F16_complete-2EA043?style=for-the-badge">
-</p>
+[![Terraform 1.17.3](https://img.shields.io/badge/Terraform-1.17.3-7B42BC?style=for-the-badge&logo=terraform&logoColor=white)](https://developer.hashicorp.com/terraform) [![AWS us-east-1](https://img.shields.io/badge/AWS-us--east--1-232F3E?style=for-the-badge&logo=amazonaws&logoColor=FF9900)](https://aws.amazon.com/) [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/) [![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/) [![SQLite](https://img.shields.io/badge/SQLite-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](https://www.sqlite.org/) [![Git](https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white)](https://git-scm.com/) ![Gates 16 of 16 complete](https://img.shields.io/badge/Gates-16%2F16_complete-2EA043?style=for-the-badge)
 
 ---
 
