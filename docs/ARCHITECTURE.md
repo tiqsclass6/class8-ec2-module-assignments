@@ -7,24 +7,36 @@ This document describes the Balerica Bank lab infrastructure as built by Terrafo
 ## Overview
 
 ```text
-                   Internet
-                      │
-             ┌────────┴────────┐
-             │ Internet Gateway│
-             └────────┬────────┘
-                      │ 0.0.0.0/0
-┌─────────────────────┼──────────────────────────── VPC 10.20.0.0/16 ─┐
-│                     │                                                │
-│  Public tier (route table: public → IGW)                             │
-│  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐               │
-│  │ us-east-1a   │  │ us-east-1b   │  │ us-east-1c   │               │
-│  │ EC2 balerica │  │ (no workload)│  │ (no workload)│               │
-│  └──────────────┘  └──────────────┘  └──────────────┘               │
-│                                                                      │
-│  Private-1 tier (route table: local only)                            │
-│  Private-2 tier (route table: local only)                            │
-│  ┌───────┐ ┌───────┐ ┌───────┐   each tier has one subnet per AZ    │
-└──────────────────────────────────────────────────────────────────────┘
+                                 Internet (one client /32)
+                                             │ SSH 22, app 8000
+                                 ┌───────────────────────┐
+                                 │   Internet Gateway    │
+                                 └───────────────────────┘
+                                             │ 0.0.0.0/0 (default route)
+┌── VPC 10.20.0.0/16 · 3 availability zones · 9 subnets ───────────────────────────────────┐
+│          us-east-1a                    us-east-1b                    us-east-1c          │
+│                                                                                          │
+│  ┌────────────────────────┐    ┌────────────────────────┐    ┌────────────────────────┐  │
+│  │ Public                 │    │ Public                 │    │ Public                 │  │
+│  │ 10.20.1.0/24           │    │ 10.20.2.0/24           │    │ 10.20.3.0/24           │  │
+│  │ route: 0.0.0.0/0 → IGW │    │ route: 0.0.0.0/0 → IGW │    │ route: 0.0.0.0/0 → IGW │  │
+│  │ EC2 balerica-bank      │    │ no workload            │    │ no workload            │  │
+│  └────────────────────────┘    └────────────────────────┘    └────────────────────────┘  │
+│                                                                                          │
+│  ┌────────────────────────┐    ┌────────────────────────┐    ┌────────────────────────┐  │
+│  │ Application            │    │ Application            │    │ Application            │  │
+│  │ 10.20.11.0/24          │    │ 10.20.12.0/24          │    │ 10.20.13.0/24          │  │
+│  │ route: local only      │    │ route: local only      │    │ route: local only      │  │
+│  │                        │    │                        │    │                        │  │
+│  └────────────────────────┘    └────────────────────────┘    └────────────────────────┘  │
+│                                                                                          │
+│  ┌────────────────────────┐    ┌────────────────────────┐    ┌────────────────────────┐  │
+│  │ Database               │    │ Database               │    │ Database               │  │
+│  │ 10.20.21.0/24          │    │ 10.20.22.0/24          │    │ 10.20.23.0/24          │  │
+│  │ route: local only      │    │ route: local only      │    │ route: local only      │  │
+│  │                        │    │                        │    │                        │  │
+│  └────────────────────────┘    └────────────────────────┘    └────────────────────────┘  │
+└──────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 The lab runs one application instance in the public tier. The private tiers exist to show the subnet design. They have no route to the internet and no NAT gateway, and nothing is deployed into them.
