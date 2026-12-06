@@ -252,27 +252,12 @@ Teardown removed the running instance and its EBS root volume, so their hourly a
 
 ## **10. Author and contributors**
 
-| **Item**         | **Value**                  |
-|------------------|----------------------------|
-| **Author**       | *your name*                |
-| **Group leader** | *group leader name*        |
-| **Group name**   | *group name*               |
-| **Contributors** | *list everyone who helped* |
-| **Version**      | 1.0                        |
-| **Date**         | 2026-12-05                 |
+| **Item**         | **Value**                                      |
+|------------------|------------------------------------------------|
+| **Author**       | *T.I.Q.S.*                                     |
+| **Group leader** | *John Sweeney*                                 |
+| **Group name**   | *jerMutants - The Brotherhood of the Wolfpack* |
+| **Version**      | 1.0                                            |
+| **Date**         | 2026-12-05                                     |
 
 ---
-
-## **Repository conventions**
-
-- `lesson4-terraform` is the default branch. Changes merge through pull requests.
-- Never commit `terraform.tfvars`, `backend.hcl`, state, saved plans, credentials, or database exports. The `.gitignore` covers them, and `git status` should be checked before each commit.
-- Sanitize anything you publish. Use placeholders for account IDs, IP addresses, and key names.
-
----
-
-## **Status**
-
-- Gates 01–16 are complete. Gate 16 tore down the Terraform-managed environment.
-- Lab 5 (Aurora PostgreSQL migration) starts from a rebuilt application network, which needs a new approved plan.
-- Open items are in [**CHANGELOG.md**](CHANGELOG.md).
