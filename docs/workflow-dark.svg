@@ -76,28 +76,28 @@
     <text class="step" x="1130" y="320" text-anchor="middle">7 Apply</text>
     <text class="cmd" x="1130" y="342" text-anchor="middle">apply saved plan only</text>
 
-    <rect class="box" x="850" y="290" width="160" height="72" rx="10"/>
-    <text class="step" x="930" y="320" text-anchor="middle">8 Verify</text>
-    <text class="cmd" x="930" y="342" text-anchor="middle">read-only checks</text>
+    <rect class="box" x="800" y="290" width="160" height="72" rx="10"/>
+    <text class="step" x="880" y="320" text-anchor="middle">8 Verify</text>
+    <text class="cmd" x="880" y="342" text-anchor="middle">read-only checks</text>
 
-    <rect class="box done" x="650" y="290" width="160" height="72" rx="10"/>
-    <text class="step" x="730" y="320" text-anchor="middle">9 Record</text>
-    <text class="cmd" x="730" y="342" text-anchor="middle">CHANGELOG + evidence</text>
+    <rect class="box done" x="550" y="290" width="160" height="72" rx="10"/>
+    <text class="step" x="630" y="320" text-anchor="middle">9 Record</text>
+    <text class="cmd" x="630" y="342" text-anchor="middle">CHANGELOG + evidence</text>
 
-    <rect class="box done" x="450" y="290" width="160" height="72" rx="10"/>
-    <text class="step" x="530" y="320" text-anchor="middle">10 Commit &amp; PR</text>
-    <text class="cmd" x="530" y="342" text-anchor="middle">sanitized, reviewed</text>
+    <rect class="box done" x="300" y="290" width="160" height="72" rx="10"/>
+    <text class="step" x="380" y="320" text-anchor="middle">10 Commit &amp; PR</text>
+    <text class="cmd" x="380" y="342" text-anchor="middle">sanitized, reviewed</text>
 
-    <rect class="box done" x="250" y="290" width="160" height="72" rx="10"/>
-    <text class="step" x="330" y="320" text-anchor="middle">11 Merge</text>
-    <text class="cmd" x="330" y="342" text-anchor="middle">merge, clean up branch</text>
+    <rect class="box done" x="50" y="290" width="160" height="72" rx="10"/>
+    <text class="step" x="130" y="320" text-anchor="middle">11 Merge</text>
+    <text class="cmd" x="130" y="342" text-anchor="middle">merge, clean up branch</text>
   </g>
 
   <!-- Row 2 arrows (right to left) -->
-  <line class="flow" x1="1048" y1="326" x2="1012" y2="326"/>
-  <line class="flow" x1="848" y1="326" x2="812" y2="326"/>
-  <line class="flow" x1="648" y1="326" x2="612" y2="326"/>
-  <line class="flow" x1="448" y1="326" x2="412" y2="326"/>
+  <line class="flow" x1="1048" y1="326" x2="962" y2="326"/>
+  <line class="flow" x1="798" y1="326" x2="712" y2="326"/>
+  <line class="flow" x1="548" y1="326" x2="462" y2="326"/>
+  <line class="flow" x1="298" y1="326" x2="212" y2="326"/>
 
   <!-- Guardrails -->
   <rect class="box" x="50" y="400" width="1160" height="160" rx="12"/>
