@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1250" height="580" viewBox="0 0 1250 580" role="img" aria-labelledby="title desc">
   <title id="title">Project workflow: change lifecycle (dark)</title>
-  <desc id="desc">Change lifecycle: branch, edit, validate, saved plan, review, approval, apply saved plan, verify, record, commit and pull request, merge. A stale or rejected plan loops back to the saved plan step.</desc>
+  <desc id="desc">Change lifecycle: branch, edit, validate, saved plan, review (top row); approval, apply saved plan, verify, record, commit and pull request, merge (bottom row). A stale or rejected plan loops back to the saved plan step.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#58a6ff"/>
@@ -29,7 +29,7 @@
   <rect class="bg" x="0" y="0" width="1250" height="580" rx="14"/>
   <text class="heading" x="50" y="40">Project workflow: change lifecycle</text>
 
-  <!-- Row 1, left to right -->
+  <!-- Top row, steps 1-5, left to right -->
   <g>
     <rect class="box" x="50" y="110" width="160" height="72" rx="10"/>
     <text class="step" x="130" y="140" text-anchor="middle">1 Branch</text>
@@ -50,54 +50,54 @@
     <rect class="box" x="850" y="110" width="160" height="72" rx="10"/>
     <text class="step" x="930" y="140" text-anchor="middle">5 Review</text>
     <text class="cmd" x="930" y="162" text-anchor="middle">show plan, digest</text>
-
-    <rect class="box gate" x="1050" y="110" width="160" height="72" rx="10"/>
-    <text class="step" x="1130" y="140" text-anchor="middle">6 Approval</text>
-    <text class="cmd" x="1130" y="162" text-anchor="middle">instructor, by digest</text>
   </g>
 
-  <!-- Row 1 arrows -->
+  <!-- Top row arrows -->
   <line class="flow" x1="212" y1="146" x2="248" y2="146"/>
   <line class="flow" x1="412" y1="146" x2="448" y2="146"/>
   <line class="flow" x1="612" y1="146" x2="648" y2="146"/>
   <line class="flow" x1="812" y1="146" x2="848" y2="146"/>
-  <line class="flow" x1="1012" y1="146" x2="1048" y2="146"/>
 
-  <!-- Approval to Apply (down) -->
-  <line class="flow" x1="1130" y1="184" x2="1130" y2="286"/>
+  <!-- Review (5) to Approval (6): out of the right side, down into the bottom row -->
+  <path class="flow" d="M1010 146 H1130 V286"/>
 
-  <!-- Loop: stale or rejected plan returns to saved plan -->
-  <path class="loop" d="M1100 108 C1100 66, 730 66, 730 108"/>
-  <text class="warn" x="915" y="62" text-anchor="middle">stale or rejected: regenerate and re-approve</text>
+  <!-- Loop: stale or rejected plan returns from Approval to Saved plan -->
+  <path class="loop" d="M1080 288 C1080 236, 730 236, 730 186"/>
+  <text class="warn" x="712" y="214" text-anchor="end">stale or rejected: regenerate and re-approve</text>
 
-  <!-- Row 2, right to left -->
+  <!-- Bottom row, steps 6-11, right to left -->
   <g>
-    <rect class="box apply" x="1050" y="290" width="160" height="72" rx="10"/>
-    <text class="step" x="1130" y="320" text-anchor="middle">7 Apply</text>
-    <text class="cmd" x="1130" y="342" text-anchor="middle">apply saved plan only</text>
+    <rect class="box gate" x="1050" y="290" width="160" height="72" rx="10"/>
+    <text class="step" x="1130" y="320" text-anchor="middle">6 Approval</text>
+    <text class="cmd" x="1130" y="342" text-anchor="middle">instructor, by digest</text>
 
-    <rect class="box" x="850" y="290" width="160" height="72" rx="10"/>
-    <text class="step" x="930" y="320" text-anchor="middle">8 Verify</text>
-    <text class="cmd" x="930" y="342" text-anchor="middle">read-only checks</text>
+    <rect class="box apply" x="850" y="290" width="160" height="72" rx="10"/>
+    <text class="step" x="930" y="320" text-anchor="middle">7 Apply</text>
+    <text class="cmd" x="930" y="342" text-anchor="middle">apply saved plan only</text>
 
-    <rect class="box done" x="650" y="290" width="160" height="72" rx="10"/>
-    <text class="step" x="730" y="320" text-anchor="middle">9 Record</text>
-    <text class="cmd" x="730" y="342" text-anchor="middle">CHANGELOG + evidence</text>
+    <rect class="box" x="650" y="290" width="160" height="72" rx="10"/>
+    <text class="step" x="730" y="320" text-anchor="middle">8 Verify</text>
+    <text class="cmd" x="730" y="342" text-anchor="middle">read-only checks</text>
 
     <rect class="box done" x="450" y="290" width="160" height="72" rx="10"/>
-    <text class="step" x="530" y="320" text-anchor="middle">10 Commit &amp; PR</text>
-    <text class="cmd" x="530" y="342" text-anchor="middle">sanitized, reviewed</text>
+    <text class="step" x="530" y="320" text-anchor="middle">9 Record</text>
+    <text class="cmd" x="530" y="342" text-anchor="middle">CHANGELOG + evidence</text>
 
     <rect class="box done" x="250" y="290" width="160" height="72" rx="10"/>
-    <text class="step" x="330" y="320" text-anchor="middle">11 Merge</text>
-    <text class="cmd" x="330" y="342" text-anchor="middle">merge, clean up branch</text>
+    <text class="step" x="330" y="320" text-anchor="middle">10 Commit &amp; PR</text>
+    <text class="cmd" x="330" y="342" text-anchor="middle">sanitized, reviewed</text>
+
+    <rect class="box done" x="50" y="290" width="160" height="72" rx="10"/>
+    <text class="step" x="130" y="320" text-anchor="middle">11 Merge</text>
+    <text class="cmd" x="130" y="342" text-anchor="middle">merge, clean up branch</text>
   </g>
 
-  <!-- Row 2 arrows (right to left) -->
+  <!-- Bottom row arrows (right to left) -->
   <line class="flow" x1="1048" y1="326" x2="1012" y2="326"/>
   <line class="flow" x1="848" y1="326" x2="812" y2="326"/>
   <line class="flow" x1="648" y1="326" x2="612" y2="326"/>
   <line class="flow" x1="448" y1="326" x2="412" y2="326"/>
+  <line class="flow" x1="248" y1="326" x2="212" y2="326"/>
 
   <!-- Guardrails -->
   <rect class="box" x="50" y="400" width="1160" height="160" rx="12"/>
