@@ -18,7 +18,7 @@
 #
 # Usage:
 #   chmod 700 bootstrap_state.sh
-#   ./bootstrap_state.sh
+#   ./scripts/bootstrap_state.sh
 
 set -Eeuo pipefail
 umask 077

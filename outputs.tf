@@ -1,8 +1,8 @@
 # outputs.tf
 # Gate 10 — VPC and Dynamic Subnet Creation (vpc_id, vpc_cidr, subnet maps)
 #
-# Gate 11 outputs are appended from gates/gate11/outputs-gate11.tf.txt.
-# Gate 12 outputs are appended from gates/gate12/outputs-gate12.tf.txt.
+# Gate 11 outputs are the commented block below, enabled after the Gate 11 apply.
+# Gate 12 outputs are the commented block below, enabled after the Gate 12 apply.
 #
 # Outputs are recorded in Terraform state. Do not publish them indiscriminately;
 # they can contain infrastructure identifiers.
