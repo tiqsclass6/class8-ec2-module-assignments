@@ -26,37 +26,74 @@ Full details are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## 2. Requirements
 
-| Tool | Needed for | Version or notes |
-|---|---|---|
-| Terraform | Building and changing infrastructure | 1.10 or later (developed with 1.17.3) |
-| AWS Console | Account setup, MFA, reviewing resources | Lab account, us-east-1 |
-| AWS CLI | Verifying identity, IDs, state versions, AMI | v2 |
-| Python | Check scripts and the `sqlite3` fallback | 3.9 or later |
-| Git | Branches, commits, pull requests | Any recent version |
-| GitHub CLI (`gh`) | Opening and merging pull requests (optional) | Any recent version |
-| `sqlite3` | Database backup and integrity check (optional) | Python's `sqlite3` module works too |
-| Jenkins | Not used in this lab | — |
-| GCP Console and `gcloud` | Not used in this lab | — |
+| Tool                     | Needed for                                     | Version or notes                      |
+|--------------------------|------------------------------------------------|---------------------------------------|
+| Terraform                | Building and changing infrastructure           | 1.10 or later (developed with 1.17.3) |
+| AWS Console              | Account setup, MFA, reviewing resources        | Lab account, us-east-1                |
+| AWS CLI                  | Verifying identity, IDs, state versions, AMI   | v2                                    |
+| Python                   | Check scripts and the `sqlite3` fallback       | 3.9 or later                          |
+| Git                      | Branches, commits, pull requests               | Any recent version                    |
+| GitHub CLI (`gh`)        | Opening and merging pull requests (optional)   | Any recent version                    |
+| `sqlite3`                | Database backup and integrity check (optional) | Python's `sqlite3` module works too   |
+| Jenkins                  | Not used in this lab                           | —                                     |
+| GCP Console and `gcloud` | Not used in this lab                           | —                                     |
 
 ---
 
 ## 3. Project folder structure
 
-```
+```text
 main-project/
-├── terraform/             Terraform configuration. Run Terraform commands from here
-│   ├── *.tf               Network, routing, security group, instance, outputs
-│   ├── terraform.tfvars.example
-│   ├── terraform.tfvars   (local, gitignored)
-│   └── backend.hcl        (local, gitignored)
-├── scripts/               Gate check scripts and backend bootstrap
-├── policies/              State bucket policy
-├── docs/                  Architecture, runbook, workflow, and diagrams
-├── private/               Local plans, data exports, and evidence (gitignored)
-├── CHANGELOG.md           Change history
-├── .gitignore
-├── .gitattributes
-└── README.md
+├── .bootstrap-venv/                   generated Python environment (not listed)
+├── .gitattributes                     line-ending rules
+├── .gitignore                         ignore rules
+├── CHANGELOG.md                       change history
+├── docs/
+│   ├── architecture-dark.png          network diagram (PNG)
+│   ├── architecture-dark.svg          network diagram (SVG source)
+│   ├── ARCHITECTURE.md
+│   ├── RUNBOOK.md
+│   ├── workflow-dark.png              workflow diagram (PNG)
+│   ├── workflow-dark.svg              workflow diagram (SVG source)
+│   └── WORKFLOW.md
+├── policies/
+│   └── state-bucket-policy.json
+├── private/                           local only, gitignored
+│   ├── after_transactions.json
+│   ├── baseline_transactions.json
+│   ├── gate10.tfplan
+│   ├── gate11.tfplan
+│   ├── gate12.tfplan
+│   ├── gate16-evidence/
+│   │   ├── gate15-evidence.md
+│   │   ├── gate16-destroy.tfplan
+│   │   └── outputs-before.json
+│   └── openapi.json
+├── README.md
+├── scripts/
+│   ├── bootstrap_state.sh
+│   ├── check_gate13_plan.py
+│   ├── check_gate14.py
+│   ├── check_gate15_plan.py
+│   ├── check_gate16_plan.py
+│   └── generate_backend_policy.py
+└── terraform/                         run Terraform commands from here
+    ├── .terraform/                    generated provider cache (not listed)
+    ├── .terraform.lock.hcl
+    ├── backend.hcl                    local, gitignored
+    ├── backend.tf
+    ├── ec2.tf
+    ├── locals.tf
+    ├── outputs.tf
+    ├── provider.tf
+    ├── routing.tf
+    ├── security_groups.tf
+    ├── subnets.tf
+    ├── terraform.tfvars               local, gitignored
+    ├── terraform.tfvars.example
+    ├── variables.tf
+    ├── versions.tf
+    └── vpc.tf
 ```
 
 ---
@@ -65,16 +102,16 @@ main-project/
 
 The lab runs through 16 gates. Each gate has its own instructions, its own saved plan where applicable, and its own check.
 
-| Gate | Work done | Check |
-|---|---|---|
-| 01–09 | Account and CLI setup, provider, project structure, variables, S3 backend with versioning and MFA-protected bucket policy, deployment identity | `terraform init`, `terraform validate` |
-| 10 | VPC and nine subnets | Saved plan (10 to add), apply, state list |
-| 11 | Internet gateway, three route tables, one default route, nine associations | Saved plan (14 to add), apply |
-| 12 | Security group, three rules, EC2 instance from the personal AMI | Saved plan (5 to add), apply |
-| 13 | Tag change | `scripts/check_gate13_plan.py` |
-| 14 | Application validation | `scripts/check_gate14.py` (read-only), payment test |
-| 15 | Git baseline, ignore rules, drift introduced and reconciled | `scripts/check_gate15_plan.py`, final plan exit 0 |
-| 16 | Controlled teardown with a reviewed destroy plan | `scripts/check_gate16_plan.py`, independent AWS checks |
+| Gate  | Work done                                                                                                                                      | Check                                                  |
+|-------|------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------|
+| 01–09 | Account and CLI setup, provider, project structure, variables, S3 backend with versioning and MFA-protected bucket policy, deployment identity | `terraform init`, `terraform validate`                 |
+| 10    | VPC and nine subnets                                                                                                                           | Saved plan (10 to add), apply, state list              |
+| 11    | Internet gateway, three route tables, one default route, nine associations                                                                     | Saved plan (14 to add), apply                          |
+| 12    | Security group, three rules, EC2 instance from the personal AMI                                                                                | Saved plan (5 to add), apply                           |
+| 13    | Tag change                                                                                                                                     | `scripts/check_gate13_plan.py`                         |
+| 14    | Application validation                                                                                                                         | `scripts/check_gate14.py` (read-only), payment test    |
+| 15    | Git baseline, ignore rules, drift introduced and reconciled                                                                                    | `scripts/check_gate15_plan.py`, final plan exit 0      |
+| 16    | Controlled teardown with a reviewed destroy plan                                                                                               | `scripts/check_gate16_plan.py`, independent AWS checks |
 
 ### Building the personal AMI
 
@@ -167,14 +204,14 @@ Teardown removed the running instance and its EBS root volume, so their hourly a
 
 **a. AWS, Terraform, and tooling documentation**
 
-- Terraform plan: https://developer.hashicorp.com/terraform/cli/commands/plan
-- Terraform apply: https://developer.hashicorp.com/terraform/cli/commands/apply
-- Terraform JSON plan format: https://developer.hashicorp.com/terraform/internals/json-format
-- Terraform S3 backend: https://developer.hashicorp.com/terraform/language/backend/s3
-- S3 versioning: https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html
-- Terminating EC2 instances: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/terminating-instances.html
-- Tagging EC2 resources: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Using_Tags.html
-- Gitignore syntax: https://git-scm.com/docs/gitignore
+- [Terraform: plan command](https://developer.hashicorp.com/terraform/cli/commands/plan)
+- [Terraform: apply command](https://developer.hashicorp.com/terraform/cli/commands/apply)
+- [Terraform: JSON plan format](https://developer.hashicorp.com/terraform/internals/json-format)
+- [Terraform: S3 backend](https://developer.hashicorp.com/terraform/language/backend/s3)
+- [Amazon S3: object versioning](https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html)
+- [Amazon EC2: terminating instances](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/terminating-instances.html)
+- [Amazon EC2: tagging resources](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Using_Tags.html)
+- [Git: gitignore syntax](https://git-scm.com/docs/gitignore)
 
 **b. Books (APA 7.0)**
 
@@ -182,11 +219,11 @@ Teardown removed the running instance and its EBS root volume, so their hourly a
 
 **c. Videos, articles, and course material**
 
-- *Add links to course videos or articles here.*
+- *Add links to course videos or articles here, in markdown format.*
 
 **d. Repositories**
 
-- Course assignment repository (this lab, pull requests #1–#3): https://github.com/tiqsclass6/class8-ec2-module-assignments
+- [Course assignment repository](https://github.com/tiqsclass6/class8-ec2-module-assignments): this lab, pull requests #1–#3
 
 ---
 
@@ -194,32 +231,32 @@ Teardown removed the running instance and its EBS root volume, so their hourly a
 
 ### Commands used
 
-| Area | Command | Purpose |
-|---|---|---|
-| Service status | `systemctl is-enabled balerica-bank.service` | Confirm the unit starts at boot |
-| Service status | `systemctl is-active balerica-bank.service` | `active`, `activating`, or `failed` |
-| Service logs | `sudo journalctl -u balerica-bank.service -n 60 --no-pager` | Read the traceback |
-| Restart | `sudo systemctl restart balerica-bank.service` | Restart after a change |
-| Boot check | `uptime -s` and `systemctl show -p ActiveEnterTimestamp balerica-bank.service` | Confirm the service started after reboot |
-| Port check | `sudo ss -ltnp \| grep ':8000'` | Confirm something listens on 8000 |
-| App check | `curl -fsS http://127.0.0.1:8000/status` | Local health check |
-| Root-owned files | `sudo find /opt/balerica-bank /home/ec2-user /root -xdev -type f ...` | Look for leftover credential files |
-| Database | `sqlite3 <db> 'PRAGMA integrity_check;'` | Must print `ok` |
-| Terraform | `terraform validate` and `terraform fmt -check` | Syntax and formatting |
-| Terraform | `terraform plan -detailed-exitcode` | 0 no change, 2 changes, 1 error |
-| AWS | `aws sts get-caller-identity` | Confirm the account before any change |
-| S3 state | `aws s3api list-object-versions --prefix module1/lab4a/terraform.tfstate` | Find state versions |
+| Area             | Command                                                                        | Purpose                                  |
+|------------------|--------------------------------------------------------------------------------|------------------------------------------|
+| Service status   | `systemctl is-enabled balerica-bank.service`                                   | Confirm the unit starts at boot          |
+| Service status   | `systemctl is-active balerica-bank.service`                                    | `active`, `activating`, or `failed`      |
+| Service logs     | `sudo journalctl -u balerica-bank.service -n 60 --no-pager`                    | Read the traceback                       |
+| Restart          | `sudo systemctl restart balerica-bank.service`                                 | Restart after a change                   |
+| Boot check       | `uptime -s` and `systemctl show -p ActiveEnterTimestamp balerica-bank.service` | Confirm the service started after reboot |
+| Port check       | `sudo ss -ltnp \| grep ':8000'`                                                | Confirm something listens on 8000        |
+| App check        | `curl -fsS http://127.0.0.1:8000/status`                                       | Local health check                       |
+| Root-owned files | `sudo find /opt/balerica-bank /home/ec2-user /root -xdev -type f ...`          | Look for leftover credential files       |
+| Database         | `sqlite3 <db> 'PRAGMA integrity_check;'`                                       | Must print `ok`                          |
+| Terraform        | `terraform validate` and `terraform fmt -check`                                | Syntax and formatting                    |
+| Terraform        | `terraform plan -detailed-exitcode`                                            | 0 no change, 2 changes, 1 error          |
+| AWS              | `aws sts get-caller-identity`                                                  | Confirm the account before any change    |
+| S3 state         | `aws s3api list-object-versions --prefix module1/lab4a/terraform.tfstate`      | Find state versions                      |
 
 ### Programs and failures seen
 
-| Problem | Cause | Fix |
-|---|---|---|
-| `ModuleNotFoundError: balerica` in a restart loop | `agents/` removed from the image | Restore `agents/balerica.py` and rebuild the AMI |
-| Service stuck in `activating` | Startup failure with auto-restart | Read the journal |
-| `curl: (7) Failed to connect` right after start | App still starting | Wait a few seconds and retry |
-| `sqlite3: command not found` | Not installed on Windows | Use Python's `sqlite3` module |
-| `scp` says the key file is missing | Path with a space not quoted | Quote the path: `-i "/c/Users/.../mybank.pem"` |
-| `ssh` times out on a known IP | Instance is stopped, so its IP was released | `aws ec2 start-instances`, then use the new IP |
+| Problem                                           | Cause                                       | Fix                                              |
+|---------------------------------------------------|---------------------------------------------|--------------------------------------------------|
+| `ModuleNotFoundError: balerica` in a restart loop | `agents/` removed from the image            | Restore `agents/balerica.py` and rebuild the AMI |
+| Service stuck in `activating`                     | Startup failure with auto-restart           | Read the journal                                 |
+| `curl: (7) Failed to connect` right after start   | App still starting                          | Wait a few seconds and retry                     |
+| `sqlite3: command not found`                      | Not installed on Windows                    | Use Python's `sqlite3` module                    |
+| `scp` says the key file is missing                | Path with a space not quoted                | Quote the path: `-i "/c/Users/.../mybank.pem"`   |
+| `ssh` times out on a known IP                     | Instance is stopped, so its IP was released | `aws ec2 start-instances`, then use the new IP   |
 
 ### Configuration mismatches
 
@@ -232,14 +269,14 @@ Teardown removed the running instance and its EBS root volume, so their hourly a
 
 ## 10. Author and contributors
 
-| Item | Value |
-|---|---|
-| Author | *your name* |
-| Group leader | *group leader name* |
-| Group name | *group name* |
+| Item         | Value                      |
+|--------------|----------------------------|
+| Author       | *your name*                |
+| Group leader | *group leader name*        |
+| Group name   | *group name*               |
 | Contributors | *list everyone who helped* |
-| Version | 1.0 |
-| Date | 2026-12-05 |
+| Version      | 1.0                        |
+| Date         | 2026-12-05                 |
 
 ---
 
