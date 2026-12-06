@@ -30,15 +30,15 @@
   <text class="title" x="40" y="40">Network architecture: Balerica Bank (us-east-1)</text>
 
   <!-- Client and internet gateway -->
-  <rect class="box" x="485" y="60" width="150" height="50" rx="10"/>
-  <text class="name" x="560" y="82" text-anchor="middle">Internet</text>
-  <text class="cmd" x="560" y="100" text-anchor="middle">one client /32</text>
+  <rect class="box" x="550" y="60" width="150" height="50" rx="10"/>
+  <text class="name" x="625" y="82" text-anchor="middle">Internet</text>
+  <text class="cmd" x="625" y="100" text-anchor="middle">one client /32</text>
 
-  <line class="flow" x1="560" y1="110" x2="560" y2="128"/>
-  <text class="note" x="572" y="124">SSH 22, app 8000</text>
+  <line class="flow" x1="625" y1="110" x2="625" y2="128"/>
+  <text class="note" x="637" y="124">SSH 22, app 8000</text>
 
-  <rect class="box" x="470" y="130" width="180" height="44" rx="10"/>
-  <text class="name" x="560" y="158" text-anchor="middle">Internet Gateway</text>
+  <rect class="box" x="535" y="130" width="180" height="44" rx="10"/>
+  <text class="name" x="625" y="158" text-anchor="middle">Internet Gateway</text>
 
   <!-- VPC boundary -->
   <rect class="vpc" x="40" y="195" width="1170" height="430" rx="14"/>
@@ -98,7 +98,7 @@
   <text class="cmd" x="866" y="550">route: local only</text>
 
   <!-- IGW to public subnets bus -->
-  <line class="bus" x1="560" y1="174" x2="560" y2="246"/>
+  <line class="bus" x1="625" y1="174" x2="625" y2="246"/>
   <line class="bus" x1="245" y1="246" x2="1005" y2="246"/>
   <line class="bus" x1="245" y1="246" x2="245" y2="275"/>
   <line class="bus" x1="625" y1="246" x2="625" y2="275"/>
