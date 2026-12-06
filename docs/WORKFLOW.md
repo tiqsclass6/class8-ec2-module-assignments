@@ -2,13 +2,15 @@
 
 How changes move from an idea to AWS and back into the repository. The same process applies to Terraform, the application, and documentation.
 
+![Project workflow: change lifecycle](workflow-dark.svg)
+
 ## Roles
 
-| Role | Responsibility |
-|---|---|
-| Operator | Makes the change, runs plans, runs applies after approval, records evidence |
-| Approver (instructor) | Reviews the plan, approves the apply by digest, decides on exceptions |
-| Reviewer | Reviews the pull request. May be the approver |
+| Role                  | Responsibility                                                              |
+|-----------------------|-----------------------------------------------------------------------------|
+| Operator              | Makes the change, runs plans, runs applies after approval, records evidence |
+| Approver (instructor) | Reviews the plan, approves the apply by digest, decides on exceptions       |
+| Reviewer              | Reviews the pull request. May be the approver                               |
 
 ## Branching
 
@@ -19,7 +21,7 @@ How changes move from an idea to AWS and back into the repository. The same proc
 
 ## Change lifecycle
 
-```
+```text
 branch ──► edit ──► format and validate ──► saved plan ──► review ──► approval
                                                                         │
 PR merged ◄── commit ◄── verify ◄── apply saved plan ◄──────────────────┘
@@ -66,6 +68,7 @@ sha256sum ../private/<change>.tfplan
 ```
 
 Check that:
+
 - The account and workspace are correct.
 - Only the expected addresses change.
 - The physical IDs match what you expect.
@@ -75,6 +78,7 @@ Run the gate's checker where one exists (`scripts/check_gate13_plan.py`, `script
 ### 5. Approval
 
 The approver reviews the plan and records:
+
 - Who approved it
 - When (UTC)
 - The change ID
