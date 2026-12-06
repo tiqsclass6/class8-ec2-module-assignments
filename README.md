@@ -12,6 +12,31 @@
 
 ---
 
+## **Table of contents**
+
+- [**1. Overview**](#1-overview)
+- [**2. Requirements**](#2-requirements)
+- [**3. Project folder structure**](#3-project-folder-structure)
+- [**4. Steps used to complete this lab**](#4-steps-used-to-complete-this-lab)
+  - [**Building the personal AMI**](#building-the-personal-ami)
+  - [**Day-to-day workflow**](#day-to-day-workflow)
+- [**5. Artifacts and screenshots**](#5-artifacts-and-screenshots)
+- [**6. Teardown**](#6-teardown)
+- [**7. Lessons learned**](#7-lessons-learned)
+  - [**a. What is relatable to a customer?**](#a-what-is-relatable-to-a-customer)
+  - [**b. What struggles did I have?**](#b-what-struggles-did-i-have)
+  - [**c. How did I save money at teardown?**](#c-how-did-i-save-money-at-teardown)
+- [**8. References**](#8-references)
+  - [**a. AWS, Terraform, and Tooling documentation**](#a-aws-terraform-and-tooling-documentation)
+  - [**b. Repositories**](#b-repositories)
+- [**9. Troubleshooting**](#9-troubleshooting)
+  - [**Commands used**](#commands-used)
+  - [**Programs and failures seen**](#programs-and-failures-seen)
+  - [**Configuration mismatches**](#configuration-mismatches)
+- [**10. Author and contributors**](#10-author-and-contributors)
+
+---
+
 ## **1. Overview**
 
 This is a training lab with synthetic banking data. It has three parts:
