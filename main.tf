@@ -9,9 +9,9 @@ terraform {
   }
 
   backend "s3" {
-    bucket       = "terraform-state-aaronmcd"
-    key          = "actions/state"
-    region       = "us-east-2"
+    bucket       = "class8-tf-state-files"
+    key          = "class-work/labs/assignment-12222026.tfstate"
+    region       = "us-east-1"
     use_lockfile = true
     encrypt      = true
   }
@@ -24,7 +24,7 @@ provider "aws" {
 
 # Create a VPC
 resource "aws_vpc" "example" {
-  cidr_block = "10.0.0.0/16"
+  cidr_block = "10.240.0.0/16"
 
   tags = {
     "Name" = "tf-actions-vpc"

@@ -5,10 +5,12 @@
 **CI/CD (Continuous Integration / Continuous Delivery)** is the practice of automating how code is tested, validated, and deployed whenever changes are made. Instead of engineers manually running commands from their laptops, an automated pipeline handles the work consistently every time.
 
 **GitOps** applies CI/CD principles to infrastructure. Your Git repository becomes the **single source of truth** for your cloud environment:
+
 * Want to create or update infrastructure? Push a change to `main`.
 * Want to see who changed what and when? Check the Git commit history.
 
 In this lab, you will use **GitHub Actions** to build two separate workflows for managing AWS infrastructure with Terraform:
+
 1. **Terraform Apply (`terraform-apply.yml`)**: Automatically formats, validates, plans, and applies your infrastructure when you push to `main` (and can also be triggered manually).
 2. **Terraform Destroy (`terraform-destroy.yml`)**: A manual-only workflow with a typed confirmation safeguard (`DESTROY`) to tear down your infrastructure safely.
 
@@ -16,9 +18,10 @@ In this lab, you will use **GitHub Actions** to build two separate workflows for
 
 ## Very Basics of YAML
 
-GitHub Actions workflows are written in **YAML** (*YAML Ain't Markup Language*), a human-readable data format commonly used for configuration files. YAML is a superset of JSON. 
+GitHub Actions workflows are written in **YAML** (*YAML Ain't Markup Language*), a human-readable data format commonly used for configuration files. YAML is a superset of JSON.
 
 ### Key Rules
+
 * **Indentation matters**: YAML uses **spaces** (usually 2 per level) to show hierarchy. **Never use tabs.**
 * **Key-value pairs**: Written as `key: value` (note the space after the colon).
 * **Lists**: Items start with a hyphen and a space (`- item`).
@@ -52,12 +55,12 @@ topic: |
 Next, we can write this table in YAML.
 
 The table is called: **Food**
-| Fruit | Vegetables | Meat |
-| :--- | :--- | :--- |
-| Apple | Carrot | Chicken |
-| Banana | Pea | Beef |
-| Orange | Spinach | Pork |
 
+| Fruit  | Vegetables | Meat    |
+| :----- | :--------- | :------ |
+| Apple  | Carrot     | Chicken |
+| Banana | Pea        | Beef    |
+| Orange | Spinach    | Pork    |
 
 ---
 
@@ -66,19 +69,22 @@ The table is called: **Food**
 When you run Terraform locally, it expects a human at the keyboard. Tt prompts for input, prints colored terminal text, and asks you to type `yes` to confirm. In a CI/CD pipeline, there is no human at the keyboard, so we use specific flags and environment variables to make Terraform non-interactive and predictable.
 
 ### Essential Flags
-| Flag | What It Does |
-|---|---|
-| `-input=false` | Prevents Terraform from hanging while waiting for interactive user input. If a required argument is missing, it fails immediately. |
-| `-no-color` | Strips ANSI color codes from the output so CI/CD logs stay clean and readable. |
-| `-out=tfplan` | Saves the generated execution plan to a binary file (`tfplan`). |
-| `-destroy` | Generates a plan that destroys all Terraform-managed resources. |
-| `fmt -check -recursive` | Checks that all `.tf` files in the repo are properly formatted and exits with an error if any aren't. |
+
+| Flag                    | What It Does                                                                                                                       |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `-input=false`          | Prevents Terraform from hanging while waiting for interactive user input. If a required argument is missing, it fails immediately. |
+| `-no-color`             | Strips ANSI color codes from the output so CI/CD logs stay clean and readable.                                                     |
+| `-out=tfplan`           | Saves the generated execution plan to a binary file (`tfplan`).                                                                    |
+| `-destroy`              | Generates a plan that destroys all Terraform-managed resources.                                                                    |
+| `fmt -check -recursive` | Checks that all `.tf` files in the repo are properly formatted and exits with an error if any aren't.                              |
 
 ### Helpful Environment Variables
+
 * **`TF_IN_AUTOMATION=true`**: Tells Terraform it is running in an automated pipeline. It adjusts output messages to remove suggestions for manual follow-up commands.
 * **`TF_INPUT=0`**: An environment-variable equivalent to passing `-input=false` to every command.
 
 ### Why Output a Plan File (`-out=tfplan`)?
+
 Running `terraform plan` and then `terraform apply -auto-approve` separately is risky: if the cloud environment changes between the two commands, `apply` might make changes you never reviewed.
 
 Saving the plan with `terraform plan -out=tfplan` and passing it to `terraform apply tfplan` guarantees that **Terraform executes the exact changes shown in the plan** It also allows you to separate `plan` and `apply` into different jobs by passing the plan file as an artifact.
@@ -89,10 +95,11 @@ For more details, see HashiCorp's guide on [Running Terraform in Automation](htt
 
 ## Repository Setup
 
-1. Make a folder for todays lab that is not in an existing git repo. 
-2. Open VS Code in this folder. 
+1. Make a folder for todays lab that is not in an existing git repo.
+2. Open VS Code in this folder.
 
 3. **Clone this repository** to your local machine:
+
    ```bash
    git clone https://github.com/aaron-dm-mcdonald/actions-practice.git .
    ```
@@ -100,18 +107,18 @@ For more details, see HashiCorp's guide on [Running Terraform in Automation](htt
 4. **Create a new empty repository** in your own GitHub account.
 
 5. **Point your local repo to your new GitHub repository**:
+
    ```bash
    git remote set-url origin <repo address>
    git push -u origin main
    ```
 
 6. **Add your AWS credentials as GitHub Secrets**:
-   * Make an IAM User for actions with permissions 
+   * Make an IAM User for actions with permissions
    * In your GitHub repository, go to **Settings** → **Secrets and variables** → **Actions**.
    * Click **New repository secret** and add:
      * `AWS_ACCESS_KEY_ID`
      * `AWS_SECRET_ACCESS_KEY`
-
 
 ---
 
@@ -154,6 +161,7 @@ jobs:
 ```
 
 ### Official Documentation
+
 * [GitHub Actions Documentation](https://docs.github.com/en/actions)
 * [Workflow Syntax for GitHub Actions](https://docs.github.com/en/actions/writing-workflows/workflow-syntax-for-github-actions)
 * [Using Secrets in GitHub Actions](https://docs.github.com/en/actions/security-for-github-actions/security-guides/using-secrets-in-github-actions)
