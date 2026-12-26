@@ -3,7 +3,7 @@ name: Deploy Infrastructure with Terraform
 on:
   push:
     branches:
-      - assignment-12222026
+      - assignment-12262026
   workflow_dispatch:
 
 permissions:

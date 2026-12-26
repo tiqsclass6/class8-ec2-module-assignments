@@ -6,12 +6,12 @@
 
 **GitOps** applies CI/CD principles to infrastructure. Your Git repository becomes the **single source of truth** for your cloud environment:
 
-* Want to create or update infrastructure? Push a change to `main`.
+* Want to create or update infrastructure? Push a change to the deploy branch (`assignment-12262026` in this repo).
 * Want to see who changed what and when? Check the Git commit history.
 
 In this lab, you will use **GitHub Actions** to build two separate workflows for managing AWS infrastructure with Terraform:
 
-1. **Terraform Apply (`terraform-apply.yml`)**: Automatically formats, validates, plans, and applies your infrastructure when you push to `main` (and can also be triggered manually).
+1. **Terraform Apply (`terraform-apply.yml`)**: Automatically formats, validates, plans, and applies your infrastructure when you push to `assignment-12262026` (and can also be triggered manually).
 2. **Terraform Destroy (`terraform-destroy.yml`)**: A manual-only workflow with a typed confirmation safeguard (`DESTROY`) to tear down your infrastructure safely.
 
 ---
@@ -95,36 +95,37 @@ For more details, see HashiCorp's guide on [Running Terraform in Automation](htt
 
 ## Repository Setup
 
-1. Make a folder for todays lab that is not in an existing git repo.
-2. Open VS Code in this folder.
+This lab lives in [tiqsclass6/class8-ec2-module-assignments](https://github.com/tiqsclass6/class8-ec2-module-assignments), with one dated branch per assignment. The AWS secrets (`AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`) are already set on that repository.
 
-3. **Clone this repository** to your local machine:
+The backend in `main.tf` uses:
 
-   ```bash
-   git clone https://github.com/aaron-dm-mcdonald/actions-practice.git .
-   ```
+| Setting  | Value                                  |
+| :------- | :------------------------------------- |
+| `bucket` | `class8-tf-state-files`                |
+| `key`    | `class-work/labs/assignment-12262026`  |
+| `region` | `us-east-1`                            |
 
-4. **Create a new empty repository** in your own GitHub account.
+To publish this folder as a new branch, run these from the folder. Pushing starts the pipeline, which builds the VPC.
 
-5. **Point your local repo to your new GitHub repository**:
+```bash
+git init
+git remote add origin https://github.com/tiqsclass6/class8-ec2-module-assignments.git
+git fetch origin
+git switch -c assignment-12262026
+git reset origin/assignment-12222026   # keep your files, build on the last assignment's history
+git add .github .gitignore main.tf README.md
+git status                             # check what will be published
+git commit -m "assignment-12262026"
+git push -u origin assignment-12262026
+```
 
-   ```bash
-   git remote set-url origin <repo address>
-   git push -u origin main
-   ```
-
-6. **Add your AWS credentials as GitHub Secrets**:
-   * Make an IAM User for actions with permissions
-   * In your GitHub repository, go to **Settings** → **Secrets and variables** → **Actions**.
-   * Click **New repository secret** and add:
-     * `AWS_ACCESS_KEY_ID`
-     * `AWS_SECRET_ACCESS_KEY`
+To tear down, open **Actions** → **Terraform Destroy** → **Run workflow**, choose `assignment-12262026` in the branch list, and type `DESTROY`. The list starts on the default branch, which destroys a different state.
 
 ---
 
 ## How Does GitHub Actions Work?
 
-GitHub Actions is an automation platform built directly into GitHub. Whenever an **event** occurs in your repository (like a `push` to `main` or a manual button click), GitHub spins up a fresh virtual machine called a **runner**, checks out your code, and executes the instructions defined in YAML files inside `.github/workflows/`.
+GitHub Actions is an automation platform built directly into GitHub. Whenever an **event** occurs in your repository (like a `push` to `assignment-12262026` or a manual button click), GitHub spins up a fresh virtual machine called a **runner**, checks out your code, and executes the instructions defined in YAML files inside `.github/workflows/`.
 
 ### Workflow Manifest Overview
 
@@ -133,7 +134,7 @@ name: Example Workflow          # Display name in the GitHub Actions tab
 
 on:                             # Events that trigger this workflow
   push:
-    branches: [main]
+    branches: [assignment-12262026]
   workflow_dispatch:            # Enables the manual "Run workflow" button
 
 permissions:                    # Principle of least privilege for the GitHub token
